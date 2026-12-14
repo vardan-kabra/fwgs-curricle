@@ -8,7 +8,8 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@500..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@500..600&family=Montserrat:wght@600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/student-calendar.css">
 
 <style>
   :root{
@@ -192,24 +193,9 @@
   }
   .doc-img img{ width:100%; height:auto; display:block; }
 
-  /* ---- live Google Calendar (unlike PDFs, stays on mobile — agenda view there) ---- */
-  .cal-embed iframe{
-    width:100%; height:820px; border:0; background:transparent; display:block;
-  }
-  /* sized to its content by the fwgs.in height message (script at the end): no frame box */
-  .cal-embed{ margin-top:32px; }
-  /* Fitted to the fwgs.in calendar (script at the end): the box is as tall as the
-     calendar, the frame as tall as the screen and sticky under the nav, so the page
-     scrolls on through it and the calendar's title block stays put, as on fwgs.in. */
-  .cal-embed.is-fit{ height:var(--cal-h); }
-  /* --cal-gap: the frame stops this far below the nav (and above the screen's foot),
-     so the calendar's title block never sits hard against the nav. */
-  .cal-embed{ --cal-gap:16px; }
-  .cal-embed.is-fit iframe{
-    position:sticky; top:calc(var(--nav-h) + var(--cal-gap));
-    height:min(var(--cal-h), calc(100vh - var(--nav-h) - 2 * var(--cal-gap)));
-    height:min(var(--cal-h), calc(100dvh - var(--nav-h) - 2 * var(--cal-gap)));
-  }
+  /* ---- Student Calendar (drawn by assets/student-calendar.js; look in student-calendar.css) ---- */
+  .cal-native{ margin-top:32px; }
+  #calendars .fsc{ --sc-band:var(--bg-soft); }
   .soon-note{ font-size:15px; font-style:italic; color:var(--ink-soft); margin:0 0 14px; }
 
   /* ---- footer ---- */
@@ -357,7 +343,6 @@
   @media (max-width:768px){
     :root{ --nav-h:66px; }
     .pdf-embed{ display:none; }              /* link-outs remain accessible */
-    .cal-embed iframe{ height:640px; }
     .doc-img{ max-height:480px; }
     .band > .inner{ padding:56px 20px; }
     .hero{ min-height:486px; }
@@ -384,6 +369,7 @@
   }
   @media (max-width:560px){
     .nav{ display:none; }                      /* logo now lives in the Google Site header above; drop the empty bar */
+    #calendars .fsc{ --nav-h:0px; }            /* no nav here, so the calendar's title block sticks at the top */
   }
 </style>
 </head>
@@ -730,15 +716,14 @@
       <p class="sec-eyebrow">Dates &amp; terms</p>
       <h2 class="sec-title">Academic calendars</h2>
       <p class="sec-intro">Term dates, holidays, parent–teacher meetings and school events, straight from the school's live calendar, so what you see here is always current.</p>
-      <!-- Live school calendar, wired from resources.js "school-calendar": the fwgs.in
-           Student Calendar (fwgs.in/school-calendar/embed), same format as the school
-           website, read live from Google Calendar. Dates are kept in the calendar itself,
-           so this section never needs editing when a date moves. On 14-Dec-2026 it
-           replaced the raw Google Calendar embed (which needed a school sign-in); that in
-           turn replaced the Key dates list and PYP / MYP / DP PDFs on 24-Sep-2026. -->
-      <div class="cal-embed">
-        <iframe data-resource="school-calendar" data-mode="embed" loading="lazy" title="FWGS Student Calendar 2026-27"></iframe>
-      </div>
+      <!-- The FWGS Student Calendar, drawn here in the same format as fwgs.in/school-calendar
+           (Schedule view): assets/student-calendar.js + .css. Live from the school's Google
+           Calendar through the Apps Script in apps-script-calendar/ once its /exec URL is set in
+           student-calendar.js; until then (or if Google is unreachable) the snapshot in
+           student-calendar-snapshot.js shows. Dates are kept in Google Calendar, never here.
+           14-Dec-2026: replaced the fwgs.in iframe embed; before that a raw Google Calendar
+           embed (needed a school sign-in), and before that PDFs. -->
+      <div class="cal-native" data-student-calendar></div>
     </div>
   </section>
 
@@ -1178,41 +1163,8 @@
 
   <script src="assets/resources.js"></script>
 
-  <!-- Student Calendar, fitted to the page. Talks to fwgs.in/school-calendar/embed by
-       postMessage (fwgs.in only):
-       - in {type:"fwgs-calendar-height"}: the calendar's full height -> the box's height.
-       - out {type:"fwgs-calendar-scroll", y}: how far the page has scrolled into the box,
-         so the (sticky, screen-tall) frame shows the matching part of the calendar.
-       Until the first height arrives the frame keeps its CSS height and own scrollbar. -->
-  <script>
-    (function () {
-      var ORIGIN = "https://fwgs.in";
-      var box = document.querySelector("#calendars .cal-embed");
-      var f = box && box.querySelector("iframe");
-      if (!f) return;
-      var H = 0;
-      function sync() {
-        if (!H || !f.contentWindow) return;
-        var nav = document.querySelector(".nav");
-        var gap = parseFloat(getComputedStyle(box).getPropertyValue("--cal-gap")) || 0;
-        var navB = (nav ? nav.getBoundingClientRect().bottom : 0) + gap;
-        var y = Math.max(0, Math.min(navB - box.getBoundingClientRect().top, H - f.getBoundingClientRect().height));
-        f.contentWindow.postMessage({ type: "fwgs-calendar-scroll", y: Math.round(y) }, ORIGIN);
-      }
-      window.addEventListener("scroll", sync, { passive: true });
-      window.addEventListener("resize", sync);
-      window.addEventListener("message", function (e) {
-        if (e.origin !== ORIGIN || e.source !== f.contentWindow) return;
-        var d = e.data;
-        if (!d || d.type !== "fwgs-calendar-height" || typeof d.height !== "number") return;
-        H = Math.max(300, Math.min(Math.round(d.height), 20000));
-        box.style.setProperty("--cal-h", H + "px");
-        box.classList.add("is-fit");
-        f.setAttribute("scrolling", "no");
-        sync();
-      });
-    })();
-  </script>
+  <script src="assets/student-calendar-snapshot.js"></script>
+  <script src="assets/student-calendar.js"></script>
 
   <!-- Optional hero greeting: best-effort JSONP to the "My Bus" web app.
        Self-disables until the my-bus /exec URL is set in resources.js, and

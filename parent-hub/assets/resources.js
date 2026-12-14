@@ -62,17 +62,12 @@ window.FWGS_RESOURCES = {
     url: "https://docs.google.com/spreadsheets/d/1hDdP67GUblLHpb9hHMH9i8vqFd6ZuNUhTJd4G2WZtpw/edit?gid=683768151#gid=683768151"
   },
 
-  // Live school calendar. Since 14-Dec-2026 this is the fwgs.in "Student Calendar"
-  // (same format as fwgs.in/school-calendar: colour-coded categories, Schedule /
-  // Month / Year views), drawn by the fountainhead-websites repo straight from the
-  // school's Google Calendar (1-minute cache). Dates are edited in Google Calendar,
-  // never here. It needs no sign-in, unlike the raw Google Calendar embed it replaced.
-  // Link → full page on fwgs.in; iframe → the header-less /embed version.
+  // The school calendar's full page on fwgs.in. The Parent Hub draws the calendar itself
+  // (assets/student-calendar.js, #calendars); this entry is only for a link out to it.
   "school-calendar": {
     title: "FWGS Student Calendar",
     type: "url",
-    url: "https://fwgs.in/school-calendar",
-    embedUrl: "https://fwgs.in/school-calendar/embed"
+    url: "https://fwgs.in/school-calendar"
   },
 
   "pyp-brochure": {
