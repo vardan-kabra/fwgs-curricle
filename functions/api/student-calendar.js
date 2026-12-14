@@ -5,12 +5,14 @@
 // step and no config. It answers the whole academic year, from the first source
 // that works:
 //
-//   1. "google-calendar": the calendar's secret iCal address, read straight from
-//      Google, the same feed fwgs.in reads (fountainhead-websites
-//      sites/group/src/lib/live-calendar.ts, ported below). Set it as the Pages
-//      secret FWGS_CALENDAR_ICS_URL (Cloudflare → fwgs-curricle → Settings →
-//      Variables and Secrets). It is a secret: never put it in git. Raw titles
-//      come back and the page classifies them exactly as fwgs.in does.
+//   1. "google-calendar": the calendar's iCal feed, read straight from Google, the
+//      same calendar fwgs.in reads (parser ported from fountainhead-websites
+//      sites/group/src/lib/live-calendar.ts, below). By default its PUBLIC address
+//      (PUBLIC_ICS, below: the calendar is shared publicly, so the address is no
+//      secret). If the Pages secret FWGS_CALENDAR_ICS_URL is set (the calendar's
+//      *secret* iCal address, e.g. if the calendar is ever made private), that is
+//      used instead; a secret address never goes in git. Raw titles come back and
+//      the page classifies them exactly as fwgs.in does.
 //   2. "fwgs.in": fwgs.in/school-calendar/embed?view=year, the school website's own
 //      view of the same calendar, a card per day with its events (and their
 //      categories), cycle and cycle day. Used when the secret is not set or Google
@@ -24,6 +26,9 @@
 // on; descriptions, locations and guests in the feed are never read out.
 
 const SOURCE = "https://fwgs.in/school-calendar/embed?view=year";
+// The FWGS Student's Calendar's public iCal address (Google Calendar → the calendar →
+// Settings → "Public address in iCal format"), given by the school on 14-Dec-2026.
+const PUBLIC_ICS = "https://calendar.google.com/calendar/ical/c_820b78760e344b6102add1e9cd7651cd07acec2c8263f6bd077bfc97df450b91%40group.calendar.google.com/public/basic.ics";
 const CACHE_SECONDS = 60;
 const MONTHS = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, August: 8,
   September: 9, October: 10, November: 11, December: 12, Jan: 1, Feb: 2, Mar: 3, Apr: 4, Jun: 6,
@@ -186,7 +191,7 @@ export async function onRequestGet(context) {
   let events = null;
   let source = null;
   try {
-    events = await readIcs(context.env && context.env.FWGS_CALENDAR_ICS_URL);
+    events = await readIcs((context.env && context.env.FWGS_CALENDAR_ICS_URL) || PUBLIC_ICS);
     if (events) source = "google-calendar";
   } catch (e) { events = null; }
   if (!events) {
