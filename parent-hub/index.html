@@ -8,7 +8,8 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@500..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@500..600&family=Montserrat:wght@600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/student-calendar.css">
 
 <style>
   :root{
@@ -175,13 +176,26 @@
     background:#fff; display:block;
   }
   .pdf-embed + .pdf-embed{ margin-top:14px; }
-
-  /* ---- live Google Calendar (unlike PDFs, stays on mobile — agenda view there) ---- */
-  .cal-embed iframe{
-    width:100%; height:640px; border:1px solid var(--rule); border-radius:10px;
-    background:#fff; display:block;
+  /* one document = its link box with its embed right under it (each doc shown once) */
+  .doc + .doc{ margin-top:28px; }
+  /* the document itself, as an image of its one page (resources.js thumb); a click
+     opens the PDF. Shown on phones too, unlike the old Drive viewer embeds. */
+  .doc-img{
+    display:block; margin-top:12px; border:1px solid var(--rule); border-radius:12px;
+    overflow:hidden; background:#fff; box-shadow:var(--shadow-card);
+    transition:box-shadow .18s ease, transform .18s ease;
   }
-  .cal-links{ margin-top:14px; }
+  .doc-img:hover{ box-shadow:var(--shadow-lift); }
+  /* a fixed-height window onto the poster; scroll inside it to read the rest */
+  .doc-img{
+    max-height:600px; overflow-y:auto;
+    scrollbar-width:thin; scrollbar-color:var(--rule) transparent;
+  }
+  .doc-img img{ width:100%; height:auto; display:block; }
+
+  /* ---- Student Calendar (drawn by assets/student-calendar.js; look in student-calendar.css) ---- */
+  .cal-native{ margin-top:32px; }
+  #calendars .fsc{ --sc-band:var(--bg-soft); }
   .soon-note{ font-size:15px; font-style:italic; color:var(--ink-soft); margin:0 0 14px; }
 
   /* ---- footer ---- */
@@ -329,7 +343,7 @@
   @media (max-width:768px){
     :root{ --nav-h:66px; }
     .pdf-embed{ display:none; }              /* link-outs remain accessible */
-    .cal-embed iframe{ height:520px; }
+    .doc-img{ max-height:480px; }
     .band > .inner{ padding:56px 20px; }
     .hero{ min-height:486px; }
     .hero-inner{ padding:0 20px 50px; }
@@ -355,6 +369,7 @@
   }
   @media (max-width:560px){
     .nav{ display:none; }                      /* logo now lives in the Google Site header above; drop the empty bar */
+    #calendars .fsc{ --nav-h:0px; }            /* no nav here, so the calendar's title block sticks at the top */
   }
 </style>
 </head>
@@ -422,8 +437,9 @@
       <h2 class="sec-title">Everyday essentials</h2>
       <p class="sec-intro">Tap any card to open it. We'll keep adding more day-to-day topics here as the year gets underway.</p>
 
+      <!-- Students in the new uniform; served from the school website's image CDN (fwgs.in, Cloudflare Images). -->
       <figure class="sec-media">
-        <img src="assets/images/2N0A7073.jpg" alt="A teacher greeting students arriving at school" loading="lazy">
+        <img src="https://imagedelivery.net/y56yJNiYP5FkrE2-ah4qqw/0655bf85-d150-48a3-62a3-80abe21a1000/public" alt="Students in the school uniform arriving on campus" loading="lazy">
       </figure>
 
       <div class="tiles">
@@ -459,15 +475,13 @@
           </summary>
           <div class="tile-body">
             <p class="tile-note">The complete dress code for every grade, plus our recommended supplier and what to buy.</p>
-            <div class="link-list">
-              <a data-resource="uniform-policy">Uniform Policy</a>
-              <a data-resource="where-to-buy-uniform">Where to Buy the Uniform</a>
+            <div class="doc">
+              <div class="link-list"><a data-resource="uniform-policy">Uniform Policy</a></div>
+              <a class="doc-img" data-resource="uniform-policy" aria-label="Open Uniform Policy (PDF)"><img data-resource="uniform-policy" data-mode="thumb" alt="Uniform Policy" loading="lazy"></a>
             </div>
-            <div class="pdf-embed">
-              <iframe data-resource="uniform-policy" data-mode="embed" loading="lazy" title="Uniform Policy PDF"></iframe>
-            </div>
-            <div class="pdf-embed">
-              <iframe data-resource="where-to-buy-uniform" data-mode="embed" loading="lazy" title="Where to Buy the Uniform PDF"></iframe>
+            <div class="doc">
+              <div class="link-list"><a data-resource="where-to-buy-uniform">Where to Buy the Uniform</a></div>
+              <a class="doc-img" data-resource="where-to-buy-uniform" aria-label="Open Where to Buy the Uniform (PDF)"><img data-resource="where-to-buy-uniform" data-mode="thumb" alt="Where to Buy the Uniform" loading="lazy"></a>
             </div>
           </div>
         </details>
@@ -484,15 +498,13 @@
           </summary>
           <div class="tile-body">
             <p class="tile-note">Only <strong>vegetarian</strong> food is served from our kitchen. Lunchboxes should be free of junk, packaged, and processed foods.</p>
-            <div class="link-list">
-              <a data-resource="food-menu">This Month's Menu</a>
-              <a data-resource="food-policy">Food Policy</a>
+            <div class="doc">
+              <div class="link-list"><a data-resource="food-menu">This Month's Menu</a></div>
+              <a class="doc-img" data-resource="food-menu" aria-label="Open Menu of the Month (PDF)"><img data-resource="food-menu" data-mode="thumb" alt="Menu of the Month" loading="lazy"></a>
             </div>
-            <div class="pdf-embed">
-              <iframe data-resource="food-menu" data-mode="embed" loading="lazy" title="Menu of the Month PDF"></iframe>
-            </div>
-            <div class="pdf-embed">
-              <iframe data-resource="food-policy" data-mode="embed" loading="lazy" title="Food Policy PDF"></iframe>
+            <div class="doc">
+              <div class="link-list"><a data-resource="food-policy">Food Policy</a></div>
+              <a class="doc-img" data-resource="food-policy" aria-label="Open Food Policy (PDF)"><img data-resource="food-policy" data-mode="thumb" alt="Food Policy" loading="lazy"></a>
             </div>
           </div>
         </details>
@@ -512,11 +524,9 @@
             <div class="btn-row">
               <a class="btn btn-primary" data-resource="my-bus">See my child's bus &amp; stop</a>
             </div>
-            <div class="link-list">
-              <a data-resource="bus-rules">Bus Rules</a>
-            </div>
-            <div class="pdf-embed">
-              <iframe data-resource="bus-rules" data-mode="embed" loading="lazy" title="Bus Rules PDF"></iframe>
+            <div class="doc">
+              <div class="link-list"><a data-resource="bus-rules">Bus Rules</a></div>
+              <a class="doc-img" data-resource="bus-rules" aria-label="Open Bus Rules (PDF)"><img data-resource="bus-rules" data-mode="thumb" alt="Bus Rules" loading="lazy"></a>
             </div>
           </div>
         </details>
@@ -706,17 +716,14 @@
       <p class="sec-eyebrow">Dates &amp; terms</p>
       <h2 class="sec-title">Academic calendars</h2>
       <p class="sec-intro">Term dates, holidays, parent–teacher meetings and school events, straight from the school's live calendar, so what you see here is always current.</p>
-      <!-- Live school calendar (Google Calendar, wired from resources.js "school-calendar").
-           Dates are kept in the calendar itself, so this section never needs editing when a
-           date moves. On 24-Sep-2026 it replaced the hard-coded Key dates list and the
-           PYP / MYP / DP PDF calendars, which had gone out of date. -->
-      <div class="cal-embed">
-        <iframe data-resource="school-calendar" data-mode="embed" loading="lazy" title="FWGS school calendar"></iframe>
-      </div>
-      <div class="link-list cal-links">
-        <a data-resource="school-calendar">Open the school calendar</a>
-      </div>
-      <p class="kd-note" style="margin:12px 0 0;">Can't see any dates? Make sure you are signed in with your school (fwgs.in) Google account.</p>
+      <!-- The FWGS Student Calendar, drawn here in the same format as fwgs.in/school-calendar
+           (Schedule view): assets/student-calendar.js + .css. Live from the school's Google
+           Calendar through the Apps Script in apps-script-calendar/ once its /exec URL is set in
+           student-calendar.js; until then (or if Google is unreachable) the snapshot in
+           student-calendar-snapshot.js shows. Dates are kept in Google Calendar, never here.
+           14-Dec-2026: replaced the fwgs.in iframe embed; before that a raw Google Calendar
+           embed (needed a school sign-in), and before that PDFs. -->
+      <div class="cal-native" data-student-calendar></div>
     </div>
   </section>
 
@@ -737,8 +744,9 @@
         <div class="row"><span class="k">Who to contact</span><span class="v"><a class="lnk" href="#pillar-contacts">Staff directory &amp; ladders</a></span></div>
       </div>
 
-      <figure class="sec-media" style="margin-top:36px;">
-        <img src="assets/images/2N0A7146.jpg" alt="A teacher in conversation with two students on campus" loading="lazy">
+      <!-- 16:9, not the usual 5:2: this 3:2 photo has faces at top and bottom that 5:2 crops. -->
+      <figure class="sec-media" style="margin-top:36px; aspect-ratio:16 / 9;">
+        <img src="https://imagedelivery.net/y56yJNiYP5FkrE2-ah4qqw/3bb6ab64-8c8d-4d80-e9ee-2a404e931900/public" alt="A teacher working with students in the school uniform" loading="lazy" style="object-position:center 35%;">
       </figure>
 
       <div class="gs-box">
@@ -938,14 +946,14 @@
           <details class="tile">
             <summary>
               <span class="tile-icon badge">PYP</span>
-              <span class="tile-head"><span class="tile-title">PYP · Early Years &amp; Single Subjects</span><span class="tile-sum">Anjali Bindra → Hetal Ahivasi → Chinki Chhapia</span></span>
+              <span class="tile-head"><span class="tile-title">PYP · Early Years &amp; Single Subjects</span><span class="tile-sum">Anjali Bindra → Sufyan Saiyed → Chinki Chhapia</span></span>
               <span class="tile-chev" aria-hidden="true">+</span>
             </summary>
             <div class="tile-body">
               <div class="ladder">
                 <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/AnjaliBindra.jpg" alt="Anjali Bindra" loading="lazy"><div><div class="pn">Anjali Bindra</div><div class="pr">Team Leader · EY &amp; Single Subjects</div><div class="pe"><a class="lnk" href="mailto:anjali.bindra@fwgs.in">anjali.bindra@fwgs.in</a></div></div></div>
                 <span class="arr" aria-hidden="true">→</span>
-                <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/HetalAhivasi.jpg" alt="Hetal Ahivasi" loading="lazy"><div><div class="pn">Hetal Ahivasi</div><div class="pr">PYP Coordinator</div><div class="pe"><a class="lnk" href="mailto:hetal.ahivasi@fwgs.in">hetal.ahivasi@fwgs.in</a></div></div></div>
+                <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/SufyanSaiyed.jpg" alt="Sufyan Saiyed" loading="lazy"><div><div class="pn">Sufyan Saiyed</div><div class="pr">PYP Academic Manager</div><div class="pe"><a class="lnk" href="mailto:sufyan.saiyed@fwgs.in">sufyan.saiyed@fwgs.in</a></div></div></div>
                 <span class="arr" aria-hidden="true">→</span>
                 <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/ChinkiChhapia.jpg" alt="Chinki Chhapia" loading="lazy"><div><div class="pn">Chinki Chhapia</div><div class="pr">Head of School</div><div class="pe"><a class="lnk" href="mailto:hos@fwgs.in">hos@fwgs.in</a></div></div></div>
               </div>
@@ -955,14 +963,14 @@
           <details class="tile">
             <summary>
               <span class="tile-icon badge">PYP</span>
-              <span class="tile-head"><span class="tile-title">PYP · Grade 1–3</span><span class="tile-sum">Anisha Law → Hetal Ahivasi → Chinki Chhapia</span></span>
+              <span class="tile-head"><span class="tile-title">PYP · Grade 1–3</span><span class="tile-sum">Anisha Law → Sufyan Saiyed → Chinki Chhapia</span></span>
               <span class="tile-chev" aria-hidden="true">+</span>
             </summary>
             <div class="tile-body">
               <div class="ladder">
                 <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/AnishLaw.jpg" alt="Anisha Law" loading="lazy"><div><div class="pn">Anisha Law</div><div class="pr">PYP Team Leader · Grade 1–3</div><div class="pe"><a class="lnk" href="mailto:anisha.law@fwgs.in">anisha.law@fwgs.in</a></div></div></div>
                 <span class="arr" aria-hidden="true">→</span>
-                <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/HetalAhivasi.jpg" alt="Hetal Ahivasi" loading="lazy"><div><div class="pn">Hetal Ahivasi</div><div class="pr">PYP Coordinator</div><div class="pe"><a class="lnk" href="mailto:hetal.ahivasi@fwgs.in">hetal.ahivasi@fwgs.in</a></div></div></div>
+                <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/SufyanSaiyed.jpg" alt="Sufyan Saiyed" loading="lazy"><div><div class="pn">Sufyan Saiyed</div><div class="pr">PYP Academic Manager</div><div class="pe"><a class="lnk" href="mailto:sufyan.saiyed@fwgs.in">sufyan.saiyed@fwgs.in</a></div></div></div>
                 <span class="arr" aria-hidden="true">→</span>
                 <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/ChinkiChhapia.jpg" alt="Chinki Chhapia" loading="lazy"><div><div class="pn">Chinki Chhapia</div><div class="pr">Head of School</div><div class="pe"><a class="lnk" href="mailto:hos@fwgs.in">hos@fwgs.in</a></div></div></div>
               </div>
@@ -972,14 +980,14 @@
           <details class="tile">
             <summary>
               <span class="tile-icon badge">PYP</span>
-              <span class="tile-head"><span class="tile-title">PYP · Grade 4–5</span><span class="tile-sum">Zarina Khan → Hetal Ahivasi → Chinki Chhapia</span></span>
+              <span class="tile-head"><span class="tile-title">PYP · Grade 4–5</span><span class="tile-sum">Zarina Khan → Sufyan Saiyed → Chinki Chhapia</span></span>
               <span class="tile-chev" aria-hidden="true">+</span>
             </summary>
             <div class="tile-body">
               <div class="ladder">
                 <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/ZarinaKhan.jpg" alt="Zarina Khan" loading="lazy"><div><div class="pn">Zarina Khan</div><div class="pr">PYP Team Leader · Grade 4–5</div><div class="pe"><a class="lnk" href="mailto:zarina.khan@fwgs.in">zarina.khan@fwgs.in</a></div></div></div>
                 <span class="arr" aria-hidden="true">→</span>
-                <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/HetalAhivasi.jpg" alt="Hetal Ahivasi" loading="lazy"><div><div class="pn">Hetal Ahivasi</div><div class="pr">PYP Coordinator</div><div class="pe"><a class="lnk" href="mailto:hetal.ahivasi@fwgs.in">hetal.ahivasi@fwgs.in</a></div></div></div>
+                <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/SufyanSaiyed.jpg" alt="Sufyan Saiyed" loading="lazy"><div><div class="pn">Sufyan Saiyed</div><div class="pr">PYP Academic Manager</div><div class="pe"><a class="lnk" href="mailto:sufyan.saiyed@fwgs.in">sufyan.saiyed@fwgs.in</a></div></div></div>
                 <span class="arr" aria-hidden="true">→</span>
                 <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/ChinkiChhapia.jpg" alt="Chinki Chhapia" loading="lazy"><div><div class="pn">Chinki Chhapia</div><div class="pr">Head of School</div><div class="pe"><a class="lnk" href="mailto:hos@fwgs.in">hos@fwgs.in</a></div></div></div>
               </div>
@@ -1036,12 +1044,14 @@
           <details class="tile">
             <summary>
               <span class="tile-icon badge">PE</span>
-              <span class="tile-head"><span class="tile-title">Sports &amp; PE (whole school)</span><span class="tile-sum">Shailendra Law → Chinki Chhapia</span></span>
+              <span class="tile-head"><span class="tile-title">Sports &amp; PE (whole school)</span><span class="tile-sum">Pravin Otawkar → Abhijit Dive → Chinki Chhapia</span></span>
               <span class="tile-chev" aria-hidden="true">+</span>
             </summary>
             <div class="tile-body">
               <div class="ladder">
-                <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/ShailendraLaw.jpg" alt="Shailendra Law" loading="lazy"><div><div class="pn">Shailendra Law</div><div class="pr">Whole-School Sports &amp; PE Team Leader</div><div class="pe"><a class="lnk" href="mailto:shailendra.law@fwgs.in">shailendra.law@fwgs.in</a></div></div></div>
+                <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/PravinOtawkar.jpg" alt="Pravin Otawkar" loading="lazy"><div><div class="pn">Pravin Otawkar</div><div class="pr">Sports In-charge · Whole School</div><div class="pe"><a class="lnk" href="mailto:pravin.otawkar@fwgs.in">pravin.otawkar@fwgs.in</a></div></div></div>
+                <span class="arr" aria-hidden="true">→</span>
+                <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/AbhijitDave.jpg" alt="Abhijit Dive" loading="lazy"><div><div class="pn">Abhijit Dive</div><div class="pr">CBSE Principal &amp; Head of Admin</div><div class="pe"><a class="lnk" href="mailto:abhijit.dive@fwgs.in">abhijit.dive@fwgs.in</a></div></div></div>
                 <span class="arr" aria-hidden="true">→</span>
                 <div class="person"><img class="ph" src="assets/images/Leadership Team Photos/ChinkiChhapia.jpg" alt="Chinki Chhapia" loading="lazy"><div><div class="pn">Chinki Chhapia</div><div class="pr">Head of School</div><div class="pe"><a class="lnk" href="mailto:hos@fwgs.in">hos@fwgs.in</a></div></div></div>
               </div>
@@ -1152,6 +1162,9 @@
   </footer>
 
   <script src="assets/resources.js"></script>
+
+  <script src="assets/student-calendar-snapshot.js"></script>
+  <script src="assets/student-calendar.js"></script>
 
   <!-- Optional hero greeting: best-effort JSONP to the "My Bus" web app.
        Self-disables until the my-bus /exec URL is set in resources.js, and

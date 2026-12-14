@@ -1,0 +1,182 @@
+/* FWGS Student Calendar (./student-calendar.js): the fwgs.in/school-calendar look.
+ * Ported from protego-nucleus/fountainhead-websites (packages/tokens base.css and
+ * brand-manual-2025.css; components/calendar-formats/calendar.css, FormatHead.astro,
+ * GcalView.astro: the "sheet" skin, Schedule view and cards). Everything is scoped
+ * under .fsc so it cannot touch the rest of the Parent Hub.
+ * Fonts: Montserrat (headings) and Nunito (body), loaded by the page.
+ */
+.fsc {
+  /* tokens */
+  --fh-neutral-0: #FFFFFF; --fh-neutral-50: #F6F7F9; --fh-neutral-100: #ECEEF1; --fh-neutral-200: #DCE0E5;
+  --fh-neutral-300: #C5CBD3; --fh-neutral-400: #9BA4AF; --fh-neutral-500: #6E7884; --fh-neutral-600: #545C68;
+  --fh-neutral-700: #3E454E; --fh-neutral-800: #2A2F37; --fh-neutral-900: #181C22;
+  --fh-bm-blue-1: #91C1E7; --fh-bm-blue-3: #2B7BBE; --fh-bm-blue-4: #005BAB; --fh-bm-blue-5: #213E78;
+  --fh-bm-red-1: #E59EA1; --fh-bm-red-4: #B8292F; --fh-bm-red-5: #A61C21;
+  --fh-bm-yellow-1: #FFEEB0; --fh-bm-yellow-4: #F1C41B;
+  --fh-font-heading: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fh-font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fh-text-xs: 0.75rem; --fh-text-sm: 0.875rem; --fh-text-base: 1rem; --fh-text-lg: 1.125rem;
+  --fh-text-xl: 1.3125rem; --fh-text-2xl: 1.5rem; --fh-text-4xl: 2.25rem;
+  --cf-navy: var(--fh-bm-blue-5); --cf-blue: var(--fh-bm-blue-4); --cf-red: var(--fh-bm-red-4);
+  --cf-yellow: var(--fh-bm-yellow-4); --cf-now: var(--fh-bm-blue-4); --cf-on-now: var(--fh-neutral-0);
+
+  max-width: 1040px;
+  margin: 0 auto;
+  font: 400 var(--fh-text-base) / 1.5 var(--fh-font-body);
+  color: var(--fh-neutral-900);
+  text-align: left;
+}
+.fsc *, .fsc *::before, .fsc *::after { box-sizing: border-box; }
+
+/* ---- categories ---- */
+.fsc .k-holiday, .fsc .k-vacation { --c: var(--fh-bm-yellow-4); --ct: var(--fh-bm-blue-5); --bg: var(--fh-bm-yellow-1); }
+.fsc .k-exam { --c: var(--fh-bm-red-4); --ct: var(--fh-bm-red-5); --bg: color-mix(in srgb, var(--fh-bm-red-1) 30%, var(--fh-neutral-0)); }
+.fsc .k-ib, .fsc .k-milestone { --c: var(--fh-bm-blue-5); --ct: var(--fh-bm-blue-5); --bg: color-mix(in srgb, var(--fh-bm-blue-1) 30%, var(--fh-neutral-0)); }
+.fsc .k-campus { --c: var(--fh-bm-blue-3); --ct: var(--fh-bm-blue-4); --bg: color-mix(in srgb, var(--fh-bm-blue-1) 14%, var(--fh-neutral-0)); }
+.fsc .k-cycle { --c: var(--fh-bm-blue-1); --ct: var(--fh-bm-blue-5); --bg: color-mix(in srgb, var(--fh-bm-blue-1) 40%, var(--fh-neutral-0)); }
+.fsc .k-working { --c: var(--fh-neutral-500); --ct: var(--fh-neutral-700); --bg: var(--fh-neutral-100); }
+
+/* ---- title block + key (FormatHead, sheet skin) ---- */
+.fsc .fh { margin: 0 auto clamp(18px, 3vw, 28px); }
+.fsc .fh-sheet {
+  padding: clamp(16px, 3vw, 28px) clamp(14px, 3vw, 28px) clamp(14px, 2vw, 20px);
+  background: var(--fh-neutral-0); border: 1px solid var(--fh-neutral-300);
+  border-top: 6px solid var(--cf-red); border-bottom: 2px solid var(--cf-red);
+}
+.fsc .cf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.fsc .fh-sheet h3 {
+  flex: 0 1 auto; min-width: 0; margin: 0 16px 0 0;
+  font: 800 clamp(var(--fh-text-2xl), 4vw, var(--fh-text-4xl)) / 1.15 var(--fh-font-heading); color: var(--cf-navy);
+}
+.fsc .cf-yr { white-space: nowrap; }
+.fsc .cf-tools { flex: 1 0 auto; display: flex; align-items: center; gap: 8px 16px; }
+.fsc .cf-views { display: flex; align-items: center; gap: 4px; font: 700 var(--fh-text-sm) var(--fh-font-heading); }
+.fsc .cf-today, .fsc .cf-menu-pill {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px;
+  border-radius: 999px; border: 1.5px solid var(--fh-neutral-300); background: var(--fh-neutral-0);
+  color: var(--cf-navy); text-decoration: none; white-space: nowrap; cursor: pointer;
+  font: 700 var(--fh-text-sm) var(--fh-font-heading);
+}
+.fsc .cf-today:hover { background: var(--fh-neutral-50); }
+.fsc .cf-menu { position: relative; margin-left: auto; }
+.fsc .cf-menu-pill { border-color: var(--cf-blue); font: 600 var(--fh-text-base) var(--fh-font-heading); cursor: default; }
+.fsc .fh-keys {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 0;
+  background: var(--fh-neutral-0); border: 1px solid var(--fh-neutral-300); border-top: 0;
+  font: 700 var(--fh-text-xs) var(--fh-font-heading); color: var(--fh-neutral-700);
+}
+.fsc .fh-keys li { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border: 1px solid var(--fh-neutral-200); }
+.fsc .fh-sw { width: 12px; height: 12px; background: var(--c); }
+
+/* The title block and key stay in view while the dates scroll under them, just below
+   the Parent Hub's sticky nav, with a band in the section's own colour above the red
+   rule (it hides the dates as they scroll up behind it). Only where the screen is tall
+   enough, as on fwgs.in. --sc-band is the colour behind the calendar. */
+.fsc .fh.sk-sheet { --sc-gap: 16px; }
+@media (min-height: 561px) {
+  .fsc .fh.sk-sheet { position: sticky; top: calc(var(--nav-h, 0px) + var(--sc-gap)); z-index: 20; }
+  .fsc .fh.sk-sheet::before {
+    content: ""; position: absolute; z-index: 1; left: -1px; right: -1px; top: calc(-1 * var(--sc-gap));
+    height: var(--sc-gap); background: var(--sc-band, var(--fh-neutral-0));
+  }
+}
+
+/* ---- the calendar (GcalView, sheet skin, Schedule) ---- */
+.fsc .gv {
+  --line: var(--fh-neutral-300); --gut: 56px; --r: 0;
+  background: var(--fh-neutral-0); border: 1px solid var(--line); border-top: 6px solid var(--cf-red);
+  border-radius: 0; overflow: hidden; color: var(--fh-neutral-900);
+}
+.fsc .gv-btn { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
+.fsc .gv-btn:focus-visible { outline: 3px solid var(--cf-yellow); outline-offset: 2px; }
+.fsc button.gv-num:hover { background: var(--fh-neutral-100); }
+.fsc .gv-ag-day.today button.gv-num:hover { background: var(--cf-now); }
+.fsc .gv-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.fsc .gv-num {
+  display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%;
+  font: 700 var(--fh-text-xl) var(--fh-font-heading); color: var(--fh-neutral-800);
+}
+.fsc .gv-agenda, .fsc .gv-agenda ul { list-style: none; margin: 0; padding: 0; }
+.fsc .gv-ag-month {
+  padding: 18px 16px 6px calc(var(--gut) + 64px);
+  font: 800 var(--fh-text-lg) var(--fh-font-heading); color: var(--cf-navy);
+  border-bottom: 3px solid var(--cf-yellow); background: var(--fh-neutral-50);
+}
+.fsc .gv-ag-day { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; padding: 8px 16px; border-top: 1px solid var(--line); }
+.fsc .gv-ag-date { display: flex; align-items: center; gap: 8px; align-self: start; }
+.fsc .gv-ag-date .gv-num { width: 1.9em; height: 1.9em; font-size: var(--fh-text-lg); }
+.fsc .gv-ag-md { color: var(--fh-neutral-600); font: 700 var(--fh-text-xs) var(--fh-font-heading); }
+.fsc .gv-ag-day.today .gv-num { background: var(--cf-now); color: var(--cf-on-now); }
+.fsc .gv-ag-day.today .gv-ag-md { color: var(--cf-now); }
+.fsc .gv-ag-rel { display: block; }
+.fsc .gv-ag-ev {
+  width: 100%; display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: center; gap: 10px;
+  padding: 6px 8px; margin-bottom: 2px; background: var(--bg); border-left: 4px solid var(--c); border-radius: 0;
+}
+.fsc .gv-ag-ev .gv-dot { display: none; }
+.fsc .gv-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.fsc .gv-when { color: var(--fh-neutral-700); font: 600 var(--fh-text-sm) var(--fh-font-body); }
+.fsc .gv-ag-ev .gv-t { white-space: normal; font: 700 var(--fh-text-sm) var(--fh-font-heading); color: var(--fh-neutral-900); }
+.fsc .gv-ag-plain { --c: var(--fh-neutral-300); --ct: var(--fh-neutral-600); --bg: var(--fh-neutral-50); }
+.fsc .gv-ag-plain .gv-t { font-weight: 600; color: var(--fh-neutral-700); }
+.fsc .cf-empty { margin: 0; padding: 28px 20px; color: var(--fh-neutral-700); text-align: center; }
+
+/* ---- cards (popovers) ---- */
+.fsc .gv-pop {
+  width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; margin: auto;
+  padding: 16px 18px 18px; border: 0; border-radius: 14px; background: var(--fh-neutral-0); color: var(--fh-neutral-900);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--cf-navy) 30%, transparent);
+  font: 400 var(--fh-text-sm) / 1.5 var(--fh-font-body);
+}
+.fsc .gv-pop { display: none; }
+.fsc .gv-pop:popover-open { display: block; }
+.fsc .gv-pop::backdrop { background: color-mix(in srgb, var(--cf-navy) 25%, transparent); }
+.fsc .gv-pop-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.fsc .gv-pop-head h4 { margin: 0; flex: 1; font: 800 var(--fh-text-lg) / 1.3 var(--fh-font-heading); color: var(--fh-neutral-900); }
+.fsc .gv-pop-date { display: flex; align-items: center; gap: 8px; flex: 1; font: 700 var(--fh-text-base) var(--fh-font-heading); color: var(--fh-neutral-800); }
+.fsc .gv-pop .gv-dow { color: var(--fh-neutral-600); font: 700 var(--fh-text-xs) var(--fh-font-heading); letter-spacing: 0.04em; }
+.fsc .gv-pop-num { display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; font: 800 var(--fh-text-xl) var(--fh-font-heading); color: var(--cf-navy); }
+.fsc .gv-pop-num.today { background: var(--cf-now); color: var(--cf-on-now); }
+.fsc .gv-pop-sw { flex: none; width: 14px; height: 14px; border-radius: 4px; background: var(--c); }
+.fsc .gv-pop-x { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--fh-neutral-600); font-size: var(--fh-text-2xl); line-height: 1; cursor: pointer; }
+.fsc .gv-pop-x:hover { background: var(--fh-neutral-100); }
+.fsc .gv-pop-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.fsc .gv-pop-tag { padding: 2px 10px; border-radius: 999px; background: var(--bg); color: var(--ct); font: 700 var(--fh-text-xs) var(--fh-font-heading); }
+.fsc .gv-pop-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fsc .gv-pop-list li { display: grid; grid-template-columns: 12px 1fr; gap: 10px; align-items: start; }
+.fsc .gv-pop-list .gv-dot { margin-top: 4px; }
+.fsc .gv-pop-list b { display: block; font: 700 var(--fh-text-sm) var(--fh-font-heading); }
+.fsc .gv-pop-list small { color: var(--fh-neutral-600); font-size: var(--fh-text-xs); }
+.fsc .gv-pop-none { margin: 0; color: var(--fh-neutral-600); }
+.fsc .gv-pop-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+.fsc .gv-pop-dl dt { color: var(--fh-neutral-600); font: 700 var(--fh-text-xs) var(--fh-font-heading); padding-top: 2px; }
+.fsc .gv-pop-dl dd { margin: 0; }
+.fsc .gv-pop-ev { box-shadow: inset 0 5px 0 var(--c), 0 12px 40px color-mix(in srgb, var(--cf-navy) 30%, transparent); }
+
+/* ---- phones ---- */
+@media (max-width: 640px) {
+  .fsc .gv { --gut: 40px; }
+  .fsc .gv-num { font-size: var(--fh-text-base); }
+  .fsc .gv-ag-day { grid-template-columns: 1fr; gap: 2px; padding: 8px 10px; }
+  .fsc .gv-ag-month { padding-left: 12px; }
+  .fsc .gv-ag-ev { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .fsc .gv-ag-ev .gv-when { grid-column: -2; order: 2; font-size: var(--fh-text-xs); }
+  .fsc .cf-bar { gap: 10px 8px; }
+  .fsc .cf-tools { gap: 8px; }
+  .fsc .cf-today, .fsc .cf-menu-pill { min-height: 36px; padding: 0 12px; }
+}
+@media (max-width: 600px) {
+  .fsc .fh-keys { grid-template-columns: 1fr 1fr; }
+  .fsc .fh-keys li { padding: 6px 8px; font-size: 0.7rem; line-height: 1.25; }
+}
+@media (max-width: 400px) {
+  .fsc .cf-today, .fsc .cf-menu-pill { padding: 0 10px; font-size: var(--fh-text-sm); }
+}
+@media (max-width: 360px) { .fsc .fh-sheet { padding-inline: 10px; } }
+
+/* The sticky title block lets go where .fsc ends, less its own gap below it, so by
+   itself it would let go early with the last row half under it. This strip, as tall
+   as that gap, keeps it stuck to the calendar's foot; the negative margin gives it back. */
+.fsc { --fsc-strip: clamp(18px, 3vw, 28px); margin-bottom: calc(-1 * var(--fsc-strip)); }
+.fsc::after { content: ""; display: block; height: var(--fsc-strip); }

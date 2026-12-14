@@ -14,7 +14,8 @@
  * Entry shape:
  *   "slug": { title: "...", type: "drive-pdf",   driveId: "ABC..." }
  *   "slug": { title: "...", type: "drive-image", driveId: "ABC..." }
- *   "slug": { title: "...", type: "url",         url: "https://..." }
+ *   "slug": { title: "...", type: "url",         url: "https://...", embedUrl?: "https://..." }
+ *        (embedUrl, if given, is what an iframe loads; links still use url)
  *   "slug": { title: "...", type: "gcal",        calendarId: "...@group.calendar.google.com" }
  */
 window.FWGS_RESOURCES = {
@@ -61,14 +62,12 @@ window.FWGS_RESOURCES = {
     url: "https://docs.google.com/spreadsheets/d/1hDdP67GUblLHpb9hHMH9i8vqFd6ZuNUhTJd4G2WZtpw/edit?gid=683768151#gid=683768151"
   },
 
-  // Live school calendar (Google Calendar). Replaced the PYP / MYP / DP PDF calendars
-  // on 24-Sep-2026 — they had gone out of date. Dates are edited in the calendar
-  // itself, never here. The calendar is NOT public: a parent sees events only if it
-  // is shared with their school account.
+  // The school calendar's full page on fwgs.in. The Parent Hub draws the calendar itself
+  // (assets/student-calendar.js, #calendars); this entry is only for a link out to it.
   "school-calendar": {
-    title: "FWGS Student's Calendar",
-    type: "gcal",
-    calendarId: "c_820b78760e344b6102add1e9cd7651cd07acec2c8263f6bd077bfc97df450b91@group.calendar.google.com"
+    title: "FWGS Student Calendar",
+    type: "url",
+    url: "https://fwgs.in/school-calendar"
   },
 
   "pyp-brochure": {
@@ -170,8 +169,17 @@ window.FWGS_RESOURCES = {
       return "https://drive.google.com/uc?export=view&id=" + r.driveId;
     }
     if (r.type === "gcal") return gcal(r, narrow() ? "AGENDA" : "MONTH");
-    if (r.type === "url") return r.url;
+    if (r.type === "url") return r.embedUrl || r.url;
     return null;
+  }
+
+  // A Drive file's first page as an image (Drive's thumbnail, max ~1024px wide).
+  // Used for one-page PDF posters: shows the page cleanly, without Drive's dark
+  // viewer chrome. The file must be shared "Anyone with the link".
+  function thumb(key) {
+    var r = R[key];
+    if (!r || !r.driveId) return null;
+    return "https://drive.google.com/thumbnail?id=" + r.driveId + "&sz=w1600";
   }
 
   function title(key) {
@@ -186,7 +194,7 @@ window.FWGS_RESOURCES = {
       var el = nodes[i];
       var key = el.getAttribute("data-resource");
       var mode = el.getAttribute("data-mode") || "view";
-      var resolved = mode === "embed" ? embed(key) : url(key);
+      var resolved = mode === "embed" ? embed(key) : mode === "thumb" ? thumb(key) : url(key);
       if (!resolved) continue;
       if (el.tagName === "A") {
         el.href = resolved;
