@@ -14,7 +14,8 @@
  * Entry shape:
  *   "slug": { title: "...", type: "drive-pdf",   driveId: "ABC..." }
  *   "slug": { title: "...", type: "drive-image", driveId: "ABC..." }
- *   "slug": { title: "...", type: "url",         url: "https://..." }
+ *   "slug": { title: "...", type: "url",         url: "https://...", embedUrl?: "https://..." }
+ *        (embedUrl, if given, is what an iframe loads; links still use url)
  *   "slug": { title: "...", type: "gcal",        calendarId: "...@group.calendar.google.com" }
  */
 window.FWGS_RESOURCES = {
@@ -61,14 +62,17 @@ window.FWGS_RESOURCES = {
     url: "https://docs.google.com/spreadsheets/d/1hDdP67GUblLHpb9hHMH9i8vqFd6ZuNUhTJd4G2WZtpw/edit?gid=683768151#gid=683768151"
   },
 
-  // Live school calendar (Google Calendar). Replaced the PYP / MYP / DP PDF calendars
-  // on 24-Sep-2026 — they had gone out of date. Dates are edited in the calendar
-  // itself, never here. The calendar is NOT public: a parent sees events only if it
-  // is shared with their school account.
+  // Live school calendar. Since 14-Dec-2026 this is the fwgs.in "Student Calendar"
+  // (same format as fwgs.in/school-calendar: colour-coded categories, Schedule /
+  // Month / Year views), drawn by the fountainhead-websites repo straight from the
+  // school's Google Calendar (1-minute cache). Dates are edited in Google Calendar,
+  // never here. It needs no sign-in, unlike the raw Google Calendar embed it replaced.
+  // Link → full page on fwgs.in; iframe → the header-less /embed version.
   "school-calendar": {
-    title: "FWGS Student's Calendar",
-    type: "gcal",
-    calendarId: "c_820b78760e344b6102add1e9cd7651cd07acec2c8263f6bd077bfc97df450b91@group.calendar.google.com"
+    title: "FWGS Student Calendar",
+    type: "url",
+    url: "https://fwgs.in/school-calendar",
+    embedUrl: "https://fwgs.in/school-calendar/embed"
   },
 
   "pyp-brochure": {
@@ -170,8 +174,17 @@ window.FWGS_RESOURCES = {
       return "https://drive.google.com/uc?export=view&id=" + r.driveId;
     }
     if (r.type === "gcal") return gcal(r, narrow() ? "AGENDA" : "MONTH");
-    if (r.type === "url") return r.url;
+    if (r.type === "url") return r.embedUrl || r.url;
     return null;
+  }
+
+  // A Drive file's first page as an image (Drive's thumbnail, max ~1024px wide).
+  // Used for one-page PDF posters: shows the page cleanly, without Drive's dark
+  // viewer chrome. The file must be shared "Anyone with the link".
+  function thumb(key) {
+    var r = R[key];
+    if (!r || !r.driveId) return null;
+    return "https://drive.google.com/thumbnail?id=" + r.driveId + "&sz=w1600";
   }
 
   function title(key) {
@@ -186,7 +199,7 @@ window.FWGS_RESOURCES = {
       var el = nodes[i];
       var key = el.getAttribute("data-resource");
       var mode = el.getAttribute("data-mode") || "view";
-      var resolved = mode === "embed" ? embed(key) : url(key);
+      var resolved = mode === "embed" ? embed(key) : mode === "thumb" ? thumb(key) : url(key);
       if (!resolved) continue;
       if (el.tagName === "A") {
         el.href = resolved;
