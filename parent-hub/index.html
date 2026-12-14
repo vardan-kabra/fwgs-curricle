@@ -192,6 +192,36 @@
     scrollbar-width:thin; scrollbar-color:var(--rule) transparent;
   }
   .doc-img img{ width:100%; height:auto; display:block; }
+  /* the document's link box shows a "PDF" tag with a file icon instead of the arrow (it opens the viewer below, not a new tab) */
+  .doc .link-list a::after{
+    content:"PDF"; font:700 12px/1 var(--body); letter-spacing:.05em; color:var(--accent);
+    padding:7px 12px 7px 30px; border:1px solid var(--accent); border-radius:999px;
+    background:var(--bg-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A4D3E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3Cpath d='M9 13h6M9 17h4'/%3E%3C/svg%3E") 11px 50% / 14px no-repeat;
+  }
+  .doc .link-list a:hover::after{ background-color:var(--accent-soft); }
+  /* ---- document viewer: the poster rises up over the page (a <dialog>; script at the end) ---- */
+  .doc-viewer{
+    width:min(860px, calc(100vw - 32px)); max-width:none; height:calc(100dvh - 48px); max-height:none;
+    margin:auto; padding:0; border:0; border-radius:16px; background:var(--bg-card);
+    box-shadow:0 30px 80px -20px rgba(20,32,27,.55); overflow:hidden;
+  }
+  .doc-viewer[open]{ display:flex; flex-direction:column; animation:doc-rise .32s cubic-bezier(.2,.8,.2,1); }
+  .doc-viewer::backdrop{ background:rgba(20,32,27,.55); backdrop-filter:blur(2px); animation:doc-fade .25s ease; }
+  @keyframes doc-rise{ from{ transform:translateY(48px); opacity:0; } to{ transform:none; opacity:1; } }
+  @keyframes doc-fade{ from{ opacity:0; } }
+  .doc-viewer-head{
+    display:flex; align-items:center; gap:12px; padding:14px 14px 14px 20px; border-bottom:1px solid var(--rule);
+  }
+  .doc-viewer-head h3{ flex:1; margin:0; font:600 19px/1.25 var(--display); color:var(--ink); }
+  .doc-viewer-x{
+    flex:none; width:40px; height:40px; border-radius:50%; border:1px solid var(--rule); background:var(--bg);
+    color:var(--ink); font-size:22px; line-height:1; cursor:pointer;
+  }
+  .doc-viewer-x:hover{ background:var(--accent-soft); border-color:var(--accent); }
+  .doc-viewer-body{ flex:1; overflow:auto; background:#fff; }
+  .doc-viewer-body img{ width:100%; height:auto; display:block; }
+  @media (prefers-reduced-motion:reduce){ .doc-viewer[open], .doc-viewer::backdrop{ animation:none; } }
+  @media (max-width:768px){ .doc-viewer{ width:100vw; height:calc(100dvh - 24px); margin:auto 0 0; border-radius:16px 16px 0 0; } }
 
   /* ---- Student Calendar (drawn by assets/student-calendar.js; look in student-calendar.css) ---- */
   .cal-native{ margin-top:32px; }
@@ -1162,6 +1192,40 @@
   </footer>
 
   <script src="assets/resources.js"></script>
+
+  <!-- Document viewer: a click on a document's link box or poster (Uniform, Food, Bus)
+       opens the poster in a pop-up that rises over the page, instead of the PDF in a
+       new tab. Without JS (or <dialog>) the links still open the PDF as before. -->
+  <dialog class="doc-viewer" id="doc-viewer" aria-labelledby="doc-viewer-title">
+    <div class="doc-viewer-head">
+      <h3 id="doc-viewer-title"></h3>
+      <button type="button" class="doc-viewer-x" aria-label="Close" data-close>×</button>
+    </div>
+    <div class="doc-viewer-body"><img alt=""></div>
+  </dialog>
+  <script>
+    (function () {
+      var dlg = document.getElementById("doc-viewer");
+      if (!dlg || typeof dlg.showModal !== "function" || !window.FWGSResources) return;
+      var img = dlg.querySelector("img"), title = dlg.querySelector("h3"), body = dlg.querySelector(".doc-viewer-body");
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest(".doc a[data-resource]");
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        var key = a.getAttribute("data-resource");
+        var r = (window.FWGS_RESOURCES || {})[key];
+        if (!r || !r.driveId) return;
+        e.preventDefault();
+        title.textContent = r.title || "";
+        img.alt = r.title || "";
+        img.src = "https://drive.google.com/thumbnail?id=" + r.driveId + "&sz=w1600";
+        body.scrollTop = 0;
+        dlg.showModal();
+      });
+      dlg.addEventListener("click", function (e) {
+        if (e.target === dlg || e.target.closest("[data-close]")) dlg.close();
+      });
+    })();
+  </script>
 
   <script src="assets/student-calendar-snapshot.js"></script>
   <script src="assets/student-calendar.js"></script>

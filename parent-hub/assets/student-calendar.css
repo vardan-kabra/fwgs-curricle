@@ -1,7 +1,7 @@
 /* FWGS Student Calendar (./student-calendar.js): the fwgs.in/school-calendar look.
  * Ported from protego-nucleus/fountainhead-websites (packages/tokens base.css and
  * brand-manual-2025.css; components/calendar-formats/calendar.css, FormatHead.astro,
- * GcalView.astro: the "sheet" skin, Schedule view and cards). Everything is scoped
+ * GcalView.astro: the "sheet" skin, Important Days view and cards). Everything is scoped
  * under .fsc so it cannot touch the rest of the Parent Hub.
  * Fonts: Montserrat (headings) and Nunito (body), loaded by the page.
  */
@@ -118,8 +118,6 @@
 .fsc .gv-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
 .fsc .gv-when { color: var(--fh-neutral-700); font: 600 var(--fh-text-sm) var(--fh-font-body); }
 .fsc .gv-ag-ev .gv-t { white-space: normal; font: 700 var(--fh-text-sm) var(--fh-font-heading); color: var(--fh-neutral-900); }
-.fsc .gv-ag-plain { --c: var(--fh-neutral-300); --ct: var(--fh-neutral-600); --bg: var(--fh-neutral-50); }
-.fsc .gv-ag-plain .gv-t { font-weight: 600; color: var(--fh-neutral-700); }
 .fsc .cf-empty { margin: 0; padding: 28px 20px; color: var(--fh-neutral-700); text-align: center; }
 
 /* ---- cards (popovers) ---- */
@@ -180,3 +178,147 @@
    as that gap, keeps it stuck to the calendar's foot; the negative margin gives it back. */
 .fsc { --fsc-strip: clamp(18px, 3vw, 28px); margin-bottom: calc(-1 * var(--fsc-strip)); }
 .fsc::after { content: ""; display: block; height: var(--fsc-strip); }
+
+/* ======================================================================
+   Views: Day / Week / Month / Year, the view menu, Today ‹ › and the
+   month list (fountainhead-websites PR #132: calendar.css, GcalView.astro)
+   ====================================================================== */
+.fsc { --fh-text-3xl: 1.875rem; }
+.fsc .cf-today { text-decoration: none; }
+.fsc .cf-step {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  color: var(--cf-navy); font-size: var(--fh-text-2xl); line-height: 1; text-decoration: none;
+}
+.fsc a.cf-step:hover { background: var(--fh-neutral-200); }
+.fsc span.cf-step { color: var(--fh-neutral-300); }
+/* The view menu (and, in Month, the list of months): a <details> */
+.fsc details.cf-menu { position: relative; margin-left: auto; }
+.fsc details.cf-menu summary {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px;
+  border-radius: 999px; border: 1.5px solid var(--cf-blue); background: var(--fh-neutral-0);
+  color: var(--cf-navy); white-space: nowrap; cursor: pointer; list-style: none;
+  font: 600 var(--fh-text-base) var(--fh-font-heading);
+}
+.fsc details.cf-menu summary:hover, .fsc details.cf-menu[open] summary { background: var(--fh-neutral-50); }
+.fsc details.cf-menu summary::-webkit-details-marker { display: none; }
+.fsc details.cf-menu summary span { width: 0; height: 0; border: 5px solid transparent; border-top-color: currentColor; margin-top: 5px; }
+.fsc details.cf-menu ul {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 200px; margin: 0; padding: 8px 0;
+  list-style: none; background: var(--fh-neutral-0); border-radius: 8px;
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--cf-navy) 22%, transparent);
+}
+.fsc details.cf-menu a {
+  display: flex; justify-content: space-between; gap: 24px; padding: 10px 18px;
+  color: var(--fh-neutral-900); font: 600 var(--fh-text-base) var(--fh-font-body); text-decoration: none;
+}
+.fsc details.cf-menu a:hover { background: var(--fh-neutral-100); }
+.fsc details.cf-menu a[aria-current] { background: color-mix(in srgb, var(--fh-bm-blue-1) 30%, var(--fh-neutral-0)); color: var(--cf-navy); font-weight: 700; }
+.fsc details.cf-menu kbd { font: 600 var(--fh-text-xs) var(--fh-font-body); color: var(--fh-neutral-600); }
+/* Month view: the list of months, on the left where Today ‹ › are in the other views. */
+.fsc .cf-pick { margin-left: 0; }
+.fsc .cf-pick summary { border-color: var(--fh-neutral-300); font: 700 var(--fh-text-sm) var(--fh-font-heading); }
+.fsc .cf-pick ul { left: 0; right: auto; max-height: min(60vh, 460px); overflow-y: auto; }
+.fsc .cf-views .cf-pick summary { font-size: var(--fh-text-sm); }
+
+/* ---- bars: an event across its days (Day, Week, Month) ---- */
+.fsc .gv-bar {
+  display: flex; align-items: center; min-width: 0; margin: 1px 3px; padding: 1px 6px; border-radius: var(--r);
+  background: var(--bg); color: var(--ct); border-left: 4px solid var(--c);
+  font: 700 var(--fh-text-xs) / 1.3 var(--fh-font-heading); z-index: 1;
+}
+.fsc .gv-bar.gv-btn:hover { filter: brightness(0.94); }
+.fsc .gv-bar.cl { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: 0; }
+.fsc .gv-bar.cr { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: 0; }
+
+/* ---- Day and Week: Google's time grid ---- */
+.fsc .gv-row { display: grid; grid-template-columns: var(--gut) repeat(var(--n), minmax(0, 1fr)); }
+.fsc .gv-gut { padding: 4px 8px 0 0; text-align: right; color: var(--fh-neutral-600); font: 600 var(--fh-text-xs) var(--fh-font-body); }
+.fsc .gv-dh { display: grid; justify-items: center; gap: 2px; padding: 10px 2px 8px; }
+.fsc .gv-dow { color: var(--fh-neutral-600); font: 700 var(--fh-text-xs) var(--fh-font-heading); letter-spacing: 0.04em; }
+.fsc .gv-dh.today .gv-dow { color: var(--cf-now); }
+.fsc .gv-dh.today .gv-num { background: var(--cf-now); color: var(--cf-on-now); }
+.fsc .gm-day .gv-dh { justify-items: start; padding-left: 12px; }
+.fsc .gm-day .gv-num { font-size: var(--fh-text-3xl); }
+.fsc .gv-allday { border-bottom: 2px solid var(--line); }
+.fsc .gv-allday .gv-gut { padding-top: 6px; }
+.fsc .gv-band {
+  grid-column: 2 / -1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--lanes), minmax(24px, auto)); padding: 3px 0; min-height: 32px;
+}
+.fsc .gv-bg, .fsc .gv-slot { border-left: 1px solid var(--line); }
+.fsc .gv-hr { height: 44px; }
+.fsc .gv-hr .gv-gut { transform: translateY(-0.6em); }
+.fsc .gv-hr:first-child .gv-gut { visibility: hidden; }
+.fsc .gv-slot { border-top: 1px solid var(--line); }
+.fsc .gm-day .gv-bar { padding: 4px 10px; font-size: var(--fh-text-sm); }
+
+/* ---- Month: Google's month grid ---- */
+.fsc .gv-mtitle { margin: 0; padding: 14px 16px 10px; font: 800 var(--fh-text-xl) / 1.15 var(--fh-font-heading); color: var(--cf-navy); border-bottom: 3px solid var(--cf-yellow); }
+.fsc .gv-mh, .fsc .gv-wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.fsc .gv-mh span { padding: 8px 0 4px; text-align: center; color: var(--fh-neutral-600); font: 700 var(--fh-text-xs) var(--fh-font-heading); border-left: 1px solid var(--line); }
+.fsc .gv-mh span:first-child, .fsc .gv-wk > .gv-cell:first-child { border-left: 0; }
+.fsc .gv-wk { grid-template-rows: auto repeat(var(--lanes), minmax(22px, auto)) minmax(18px, 1fr); min-height: 112px; }
+.fsc .gv-cell { grid-row: 1 / -1; border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+.fsc .gv-cell.out { background: var(--fh-neutral-50); }
+.fsc .gv-dn { grid-row: 1; justify-self: center; padding: 4px 0 2px; z-index: 1; }
+.fsc .gv-dn .gv-btn {
+  display: grid; place-items: center; min-width: 1.9em; height: 1.9em; padding: 0 4px; border-radius: 999px;
+  font: 700 var(--fh-text-xs) var(--fh-font-heading); color: var(--fh-neutral-800);
+}
+.fsc .gv-dn .gv-btn:hover { background: var(--fh-neutral-100); }
+.fsc .gv-dn.out .gv-btn { color: var(--fh-neutral-400); }
+.fsc .gv-dn.today .gv-btn { background: var(--cf-now); color: var(--cf-on-now); }
+
+/* ---- Year: twelve small months ---- */
+.fsc .gv-year { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 20px 24px; padding: 20px; }
+.fsc .gv-mini h4 { margin: 0 0 6px; padding-bottom: 4px; font: 700 var(--fh-text-sm) var(--fh-font-heading); color: var(--cf-navy); border-bottom: 2px solid var(--cf-red); }
+.fsc .gv-mini-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.fsc .gv-mini-h { color: var(--fh-neutral-600); font: 700 var(--fh-text-xs) var(--fh-font-heading); padding-bottom: 2px; }
+.fsc .gv-md {
+  display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%;
+  grid-template-rows: auto auto; align-content: center; gap: 0; line-height: 1.05;
+  font: 600 var(--fh-text-xs) var(--fh-font-body); color: var(--fh-neutral-800);
+}
+.fsc .gv-md:hover { background: var(--fh-neutral-100); }
+.fsc .gv-md.has { background: var(--bg); color: var(--ct); font-weight: 700; box-shadow: inset 0 0 0 2px var(--c); }
+.fsc .gv-md.today { background: var(--cf-now); color: var(--cf-on-now); box-shadow: none; }
+
+/* ---- the cycle day (D1 to D6) under each date: Day, Week, Month and Year ---- */
+.fsc .gv-cd { color: var(--cf-navy); font: 700 var(--fh-text-xs) / 1 var(--fh-font-heading); letter-spacing: 0.02em; }
+.fsc .gv-band .gv-cd, .fsc .gv-wk .gv-cd { align-self: start; margin: 3px 4px; padding: 3px 8px; border-radius: var(--r); background: var(--fh-neutral-100); z-index: 1; }
+.fsc .gv-wk .gv-cd { justify-self: start; font-size: 0.7rem; }
+.fsc .gv-md .gv-cd { font-size: 0.5rem; color: inherit; opacity: 0.8; }
+
+/* ---- the printed-schedule ("sheet") look for the grids ---- */
+.fsc .sk-sheet .gv-mh, .fsc .sk-sheet .gv-dh-row { background: var(--cf-navy); }
+.fsc .sk-sheet .gv-mh span, .fsc .sk-sheet .gv-dh .gv-dow { color: var(--fh-neutral-0); }
+.fsc .sk-sheet .gv-dh .gv-num { color: var(--fh-neutral-0); }
+.fsc .sk-sheet .gv-dh button.gv-num:hover { background: color-mix(in srgb, var(--fh-neutral-0) 20%, transparent); }
+.fsc .sk-sheet .gv-dh.today button.gv-num:hover { background: var(--cf-yellow); }
+.fsc .sk-sheet .gv-dh.today .gv-num { background: var(--cf-yellow); color: var(--cf-navy); }
+.fsc .sk-sheet .gv-dh.today .gv-dow { color: var(--cf-yellow); }
+.fsc .sk-sheet .gv-bg.off, .fsc .sk-sheet .gv-slot.off, .fsc .sk-sheet .gv-cell.off { background: var(--fh-bm-yellow-1); }
+
+@media (max-width: 640px) {
+  .fsc .gm-day .gv-num { font-size: var(--fh-text-2xl); }
+  .fsc .gm-week .gv-dh { grid-template-columns: minmax(0, 1fr); }
+  .fsc .gm-week .gv-num { width: min(2.1em, 100%); height: auto; aspect-ratio: 1; }
+  .fsc .gv-bar { margin: 1px; padding: 1px 3px; }
+  .fsc .gm-week .gv-t { white-space: normal; overflow-wrap: anywhere; }
+  .fsc .gv-wk { min-height: 80px; }
+  .fsc .gv-month .gv-bar { font-size: var(--fh-text-xs); padding: 0 2px; }
+  .fsc .gv-year { padding: 12px; gap: 16px; }
+  .fsc details.cf-menu summary { min-height: 36px; padding: 0 12px; }
+  .fsc .cf-step { width: 34px; height: 34px; }
+  .fsc .cf-views { gap: 0; }
+}
+@media (max-width: 400px) {
+  .fsc details.cf-menu summary { padding: 0 10px; font-size: var(--fh-text-sm); }
+  .fsc .cf-step { width: 30px; }
+  .fsc .cf-tools { gap: 4px; }
+}
+@media (max-width: 360px) {
+  .fsc .cf-today, .fsc details.cf-menu summary { padding: 0 8px; }
+  .fsc details.cf-menu summary { gap: 4px; }
+  .fsc .cf-step { width: 24px; }
+}
