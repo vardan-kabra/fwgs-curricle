@@ -9,18 +9,23 @@
  * with those files if the website changes them.
  *
  * Data, in order:
- *   1. live: the Apps Script web app in ../apps-script-calendar/ (reads the school's
- *      Google Calendar; titles and dates only). Its /exec URL goes in ENDPOINT below.
- *   2. otherwise: the snapshot in ./student-calendar-snapshot.js (so the page is
- *      never empty, e.g. before the web app is deployed or if Google is unreachable).
+ *   1. live: /api/student-calendar, a Cloudflare Pages Function in this repo
+ *      (functions/api/student-calendar.js) that reads fwgs.in/school-calendar/embed,
+ *      the school website's live view of the Google Calendar. A change in Google
+ *      Calendar shows on fwgs.in in ~1 minute and here in ~1–2. No setup needed.
+ *   2. otherwise: the snapshot in ./student-calendar-snapshot.js, drawn first so the
+ *      page is never empty (and kept if the live call fails, e.g. on a host without
+ *      the Function, such as GitHub Pages).
+ *   (../apps-script-calendar/ is an alternative live source straight from Google
+ *   Calendar, if fwgs.in ever stops being one; put its /exec URL in ENDPOINT.)
  *
  * Markup: <div data-student-calendar></div>. Styles: ./student-calendar.css.
  */
 (function () {
   "use strict";
 
-  // The Apps Script web app's /exec URL. Empty = the snapshot shows.
-  var ENDPOINT = "";
+  // Where the live calendar comes from (see above). Empty = the snapshot only.
+  var ENDPOINT = "/api/student-calendar";
 
   // ------------------------------------------------------------ dates
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -242,7 +247,7 @@
     for (var i = 0; i < roots.length; i++) render(roots[i], snap);
     if (!ENDPOINT) return;
     fetch(ENDPOINT).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      var ev = d && d.events;
+      var ev = d && d.ok !== false && d.events;
       if (!ev || !ev.length) return;
       for (var j = 0; j < roots.length; j++) render(roots[j], ev);
     }).catch(function () { /* keep the snapshot */ });
